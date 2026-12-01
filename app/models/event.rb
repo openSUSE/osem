@@ -4,6 +4,7 @@ class Event < ApplicationRecord
   include ActionView::Helpers::NumberHelper # for number_with_precision
   include ActiveRecord::Transitions
   include RevisionCount
+  include IcalendarConcern
 
   has_paper_trail on: [:create, :update], ignore: [:updated_at, :guid, :week], meta: { conference_id: :conference_id }
 
@@ -92,6 +93,21 @@ class Event < ApplicationRecord
     canceled:    '#848484', # grey
     rejected:    '#FF0000'  # red
   }.freeze
+
+  ical_attr :dtstart, -> { ical_time(time) }
+  ical_attr :dtend, -> { ical_time(time + event_type.length.minutes) }
+  ical_attr :created, -> { created_at }
+  ical_attr :last_modified, -> { updated_at }
+  ical_attr :summary, -> { title }
+  ical_attr :description, -> { abstract }
+  ical_attr :uid, -> { guid }
+  ical_attr :url, -> { Rails.application.routes.url_helpers.conference_program_proposal_url(conference.short_title, id) }
+  ical_attr :conference, -> { Rails.application.routes.url_helpers.conference_url(conference.short_title) }
+  ical_attr :geo, -> { [conference.venue.latitude, conference.venue.longitude] }, if: -> { conference.venue&.latitude && conference.venue&.longitude }
+  ical_attr :location, -> { [room&.name, ical_address(conference.venue)].compact_blank.join(' - ') }, if: -> { conference.venue }
+  ical_attr :categories, -> { [conference.title, difficulty_level && "Difficulty: #{difficulty_level.title}", track && "Track: #{track.name}"].compact }
+
+  ical_timezone -> { conference.timezone }
 
   ##
   # Checks if the event has a start_time and a room for the selected schedule if there is any

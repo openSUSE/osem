@@ -2,6 +2,7 @@
 
 class Conference < ApplicationRecord
   include RevisionCount
+  include IcalendarConcern
 
   require 'uri'
 
@@ -100,6 +101,28 @@ class Conference < ApplicationRecord
   after_update :delete_event_schedules
 
   enum :ticket_layout, [:portrait, :landscape]
+
+  # The first day is DTSTART/DTEND; each later day is an RDATE occurrence
+  # that reuses the first day's duration.
+  ical_attr :dtstart, -> { ical_time(day_at(start_date, start_hour)) }
+  ical_attr :dtend, -> { ical_time(day_at(start_date, end_hour)) }
+  ical_attr :rdate, -> { start_date.next_day.upto(end_date).map { |d| ical_time(day_at(d, start_hour)) } },
+            if: -> { end_date > start_date }
+  ical_attr :created, -> { created_at }
+  ical_attr :last_modified, -> { updated_at }
+  ical_attr :summary, -> { title }
+  ical_attr :description, -> { description }
+  ical_attr :uid, -> { guid }
+  ical_attr :url, -> { Rails.application.routes.url_helpers.conference_url(short_title) }
+  ical_attr :geo, -> { [venue.latitude, venue.longitude] }, if: -> { venue&.latitude && venue&.longitude }
+  ical_attr :location, -> { ical_address(venue) }, if: -> { venue }
+  ical_attr :color, -> { color }
+
+  ical_timezone -> { timezone }
+
+  private def day_at(date, hour)
+    date.in_time_zone(timezone).beginning_of_day + hour.hours
+  end
 
   ##
   # Checks if the user is registered to the conference
