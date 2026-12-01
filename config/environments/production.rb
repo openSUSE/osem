@@ -70,6 +70,9 @@ Rails.application.configure do
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
+  # Host used for links generated in mailers and URL helpers outside a request.
+  Rails.application.routes.default_url_options[:host] = ENV.fetch('OSEM_HOSTNAME')
+
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = Rails.application.routes.default_url_options
 
