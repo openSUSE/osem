@@ -244,7 +244,7 @@ Devise.setup do |config|
   config.ichain_base_url = ENV.fetch('OSEM_ICHAIN_BASE_URL', 'https://events.opensuse.org')
 
   # Paths (relative to ichain_base_url) used by your proxy
-  # config.ichain_login_path = "ICSLogin/"
+  config.ichain_login_path = 'ICSLogin/auth-up'
   # config.ichain_registration_path = "ICSLogin/auth-up/"
   # config.ichain_logout_path = "cmd/ICSLogout/"
 
