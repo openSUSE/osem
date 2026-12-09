@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class SchedulesController < ApplicationController
+  include IcalendarTimezones
   load_and_authorize_resource
   before_action :respond_to_options
   load_resource :conference, find_by: :short_title
@@ -9,7 +10,7 @@ class SchedulesController < ApplicationController
 
   def show
     event_schedules = @program.selected_event_schedules(
-      includes: [{ event: %i[event_type speakers submitter] }]
+      includes: [{ event: [:event_type, :speakers, :submitter, :track, :difficulty_level, { program: { conference: :venue } }] }]
     )
 
     unless event_schedules
@@ -23,7 +24,8 @@ class SchedulesController < ApplicationController
       end
       format.ics do
         cal = Icalendar::Calendar.new
-        cal = icalendar_proposals(cal, event_schedules.map(&:event), @conference)
+        add_vtimezone(cal, @conference.timezone, @conference.start_date.to_datetime)
+        event_schedules.map(&:event).each { |event| cal.add_event(event.to_ical) }
         cal.publish
         render inline: cal.to_ical
       end
