@@ -4,10 +4,11 @@ require 'spec_helper'
 
 describe Admin::EventSchedulesController do
   let(:venue) { create(:venue) }
-  let(:conference) { create(:conference, venue: venue) }
   let(:room) { create(:room, venue: venue) }
+  let(:conference) { create(:conference, venue: venue) }
   let(:schedule) { create(:schedule, program: conference.program)}
-  let(:event_schedule) { create(:event_schedule, schedule: schedule)}
+  let(:event) { create(:event, program: conference.program)}
+  let(:event_schedule) { create(:event_schedule, event: event, schedule: schedule)}
   let!(:organizer) { create(:organizer, resource: conference) }
 
   context 'logged in as an organizer' do

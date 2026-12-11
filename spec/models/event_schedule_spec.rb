@@ -140,5 +140,16 @@ describe EventSchedule do
         end
       end
     end
+
+    describe '#event_in_schedule_program' do
+      it 'rejects an event from another conference' do
+        other_event = create(:event, program: create(:conference).program)
+        schedule = create(:schedule, program: conference.program)
+        event_schedule = build(:event_schedule, schedule: schedule, event: other_event)
+
+        expect(event_schedule.valid?).to be false
+        expect(event_schedule.errors[:event]).to include('must belong to the same program as the schedule')
+      end
+    end
   end
 end
