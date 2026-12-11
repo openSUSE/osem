@@ -18,6 +18,7 @@ class EventSchedule < ApplicationRecord
   validate :same_room_as_track
   validate :during_track
   validate :valid_schedule
+  validate :event_in_schedule_program
 
   scope :confirmed, -> { joins(:event).where('state = ?', 'confirmed') }
   scope :canceled, -> { joins(:event).where('state = ?', 'canceled') }
@@ -76,6 +77,12 @@ class EventSchedule < ApplicationRecord
   end
 
   private
+
+  def event_in_schedule_program
+    return unless event_id.present? && schedule_id.present?
+
+    errors.add(:event, 'must belong to the same program as the schedule') unless event.program_id == schedule.program_id
+  end
 
   def replaced_event_schedules
     intersecting_event_schedules.with_event_states(:withdrawn, :canceled)
