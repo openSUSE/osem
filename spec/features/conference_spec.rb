@@ -57,4 +57,23 @@ feature Conference do
       expect(Conference.count).to eq(expected_count)
     end
   end
+
+  describe 'upcoming conferences' do
+    scenario 'shows a message when there are no upcoming conferences' do
+      create(:user)
+
+      visit root_path
+
+      expect(page).to have_text('There are currently no upcoming conferences.')
+    end
+
+    scenario 'does not show the message when there is an upcoming conference' do
+      create(:conference, title: 'ExampleCon')
+
+      visit root_path
+
+      expect(page).to have_text('ExampleCon')
+      expect(page).to have_no_text('There are currently no upcoming conferences.')
+    end
+  end
 end

@@ -3,8 +3,13 @@
     .col-md-12
       .page-header
         %h2 Upcoming Conferences
-  - @current.each do |conference|
-    = render '/conferences/conference_details', conference: conference
+  - if @current.any?
+    - @current.each do |conference|
+      = render '/conferences/conference_details', conference: conference
+  - else
+    .row
+      .col-md-12
+        %p There are currently no upcoming conferences.
   - if @antiquated and @antiquated.any?
     .row
       .col-md-12
