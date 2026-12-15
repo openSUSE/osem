@@ -241,12 +241,12 @@ Devise.setup do |config|
   # config.omniauth_path_prefix = "/my_engine/users/auth"
 
   # You will always need to set this parameter.
-  config.ichain_base_url = ENV.fetch('OSEM_ICHAIN_BASE_URL', 'https://id.suse.com')
+  config.ichain_base_url = ENV.fetch('OSEM_ICHAIN_BASE_URL', 'https://events.opensuse.org')
 
   # Paths (relative to ichain_base_url) used by your proxy
-  config.ichain_login_path = ENV.fetch('OSEM_ICHAIN_LOGIN_PATH', 'if/flow/default-authentication-flow/')
-  config.ichain_registration_path = ENV.fetch('OSEM_ICHAIN_REGISTRATION_PATH', 'if/flow/registration/')
-  config.ichain_logout_path = ENV.fetch('OSEM_ICHAIN_LOGOUT_PATH', 'if/flow/default-provider-invalidation-flow')
+  # config.ichain_login_path = "ICSLogin/"
+  # config.ichain_registration_path = "ICSLogin/auth-up/"
+  # config.ichain_logout_path = "cmd/ICSLogout/"
 
   # The header used by your iChain proxy to pass the username.
   # config.ichain_username_header = "HTTP_X_USERNAME"
